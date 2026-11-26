@@ -110,3 +110,12 @@ struct MCMF {
         return {flow, min_cost};
     }
 };
+
+/*
+ * MCMF Usage: auto [flow, cost] = mcmf.min_cost_max_flow(...);
+ * 1. Min-Cost Max-Flow : edge( cost)   | (s, t)            -> ans: cost
+ * 2. Min-Cost K-Flow   : edge( cost)   | (s, t, K)         -> if (flow == K) ans: cost
+ * 3. Max-Cost Max-Flow : edge(-cost)   | (s, t)            -> ans: -cost
+ * 4. Max Profit (any F): edge(-profit) | (s, t, INF, true) -> ans: -cost
+ * Tip: Use `#define int long long` + `const int INF = 1e18;` for large costs.
+ */
