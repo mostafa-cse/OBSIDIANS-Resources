@@ -1,18 +1,19 @@
 int aggregation(int x, int y) {
-    // return x | y; // OR
-    // return x + y; // SUM
+    return x | y; // OR
+    // return x + y; // SUM (ওভারফ্লো এড়াতে long long ব্যবহার করুন)
     // return max(x, y); // MAX
-    return min(x, y); // MIN
-};
-struct AggStack {
-    stack<pair<int, int>> st;
+    // return min(x, y); // MIN
+}
 
-    void Push(int x) {
+struct AggStack {
+    stack<pair<int, int>, vector<pair<int, int>>> st;
+
+    void Push(int x, bool is_in = false) {
         int cur = -1;
         if (st.empty()) {
             cur = x;
         } else {
-            cur = aggregation(x, st.top().second);
+            cur = is_in ? aggregation(st.top().second, x) : aggregation(x, st.top().second);
         }
         st.push({x, cur});
     }
@@ -34,7 +35,7 @@ struct AggQueue {
     AggStack IN, OUT;
 
     void Push(int x) {
-        IN.Push(x);
+        IN.Push(x, true);
     }
 
     void Pop() {
@@ -51,6 +52,6 @@ struct AggQueue {
     int Query() {
         if (IN.Empty()) return OUT.Query();
         if (OUT.Empty()) return IN.Query();
-        return aggregation(IN.Query(), OUT.Query());
+        return aggregation(OUT.Query(), IN.Query());
     }
 };
