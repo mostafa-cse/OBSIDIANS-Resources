@@ -1,5 +1,5 @@
 static const int MAX_NODES = 6400005; // Adjust to ~64 * MAX_INSERTIONS + 5
-static const int B = 63;              // Use 62 if numbers are strictly non-negative signed long long
+static const int B = 62;              // Non-negative signed long long-এর জন্য 62 ব্যবহার করা নিরাপদ
 
 class BitwiseTrie {
 private:
@@ -55,6 +55,32 @@ public:
         }
     }
 
+    // সেটে থাকা কয়টি সংখ্যা y-এর জন্য (num ^ y) < k তা গণনা করে
+    int countLessXor(long long num, long long k) {
+        if (cnt[0] == 0 || k <= 0) return 0;
+        int cur = 0;
+        int ans = 0;
+        for (int b = B; b >= 0; --b) {
+            int bit_num = ((unsigned long long)num >> b) & 1;
+            int bit_k = ((unsigned long long)k >> b) & 1;
+
+            if (bit_k == 1) {
+                // XOR-এর বর্তমান বিট 0 হলে সংখ্যাটি নিশ্চিতভাবে k-এর চেয়ে ছোট হবে
+                if (trie[cur][bit_num]) {
+                    ans += cnt[trie[cur][bit_num]];
+                }
+                // এরপর XOR-এর বর্তমান বিট 1 রেখে (k-এর সমান পথে) নিচে নামব
+                cur = trie[cur][bit_num ^ 1];
+            } else {
+                // bit_k == 0 হলে XOR-এর বর্তমান বিট অবশ্যই 0 হতে হবে
+                cur = trie[cur][bit_num];
+            }
+
+            if (!cur) break;
+        }
+        return ans;
+    }
+
     long long queryMaxXor(long long num) {
         if (cnt[0] == 0) return 0;
         int cur = 0;
@@ -87,4 +113,4 @@ public:
         }
         return res;
     }
-} btr; // Declare globally to avoid stack overflow; call btr.reset() between test cases
+} btr;
